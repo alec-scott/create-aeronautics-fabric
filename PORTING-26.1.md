@@ -520,3 +520,16 @@ those commits were path-rewritten (`common|fabric|sable_rapier/src/main` → `sa
   Tire constants keep the port's explicit models; the new `minimumFriction` field is in.
 - Datagen-only: `CommonMetal` stand-in in `simulated/src/datagenStubs` (Create Fly lacks Create 6.0.10's).
 - Production server smoke with compat mods passes. Client smoke not run yet.
+- 2026-12-09 client test (testing instance, `port-tests-claude`): loads clean; envelope dyeing, copper handle and
+  `c:` tag recipes load; Simulated creative tab sections and padding correct; `/sable assemble`, `/sable info` (new
+  layout) and UUID targeting work; spring items bounce (iron ingot control doesn't). Found and fixed two bugs:
+  - Saving a world with a sub-level crashed the server ("Cannot get config value before config is loaded"):
+    2.0.6's storage pruning reads `SableServerConfig`, which the Fabric port never registered. Now registered as
+    SERVER config like upstream Fabric; physics steps are applied from it again (also dropped by the original
+    port), with default fallbacks when it isn't loaded. Client save-and-quit with a sub-level now clean.
+  - Docking connectors never passed fluid to their partner: Fabric `SingleTankStorage` called `SingleTank`'s
+    static helpers and skipped `DockingConnectorTank`'s overrides (bug from the original port). It now uses the
+    tank's own insert/extract/snapshot methods. Tested: pump → connector A → connector B → pump → Create tank,
+    exactly 81000 droplets per bucket.
+  Existing bug, not fixed: `/sable impulse ... linear x y z` always fails with "Incorrect argument" (same on the
+  pre-sync 1.3.0 build).

@@ -21,24 +21,16 @@ public final class SingleTankStorage extends SnapshotParticipant<SingleTankStora
 
     @Override
     public long insert(final FluidVariant resource, final long maxAmount, final TransactionContext transaction) {
+        // PORT-NOTE(mc26.1): go through the tank's own insert (like upstream's NeoForge wrapper), so subclasses such as
+        // DockingConnectorTank can route the fluid to their partner tank. Snapshots are taken just before the change.
         final CFluidType type = new CFluidType(resource.getFluid(), resource.getComponentsPatch());
-        final long inserted = SingleTank.calculateInsert(this.tank, type, maxAmount);
-        if (inserted > 0) {
-            this.updateSnapshots(transaction);
-            SingleTank.applyInsert(this.tank, type, inserted);
-        }
-        return inserted;
+        return this.tank.insert(type, maxAmount, false, () -> this.updateSnapshots(transaction));
     }
 
     @Override
     public long extract(final FluidVariant resource, final long maxAmount, final TransactionContext transaction) {
-        final long extracted = SingleTank.calculateExtract(
-                this.tank, new CFluidType(resource.getFluid(), resource.getComponentsPatch()), maxAmount);
-        if (extracted > 0) {
-            this.updateSnapshots(transaction);
-            SingleTank.applyExtract(this.tank, extracted);
-        }
-        return extracted;
+        final CFluidType type = new CFluidType(resource.getFluid(), resource.getComponentsPatch());
+        return this.tank.extract(type, maxAmount, false, () -> this.updateSnapshots(transaction));
     }
 
     @Override
@@ -68,7 +60,8 @@ public final class SingleTankStorage extends SnapshotParticipant<SingleTankStora
 
     @Override
     protected Snapshot createSnapshot() {
-        return new Snapshot(this.tank.type, this.tank.amount);
+        final var snapshot = this.tank.createSnapshot();
+        return new Snapshot(snapshot.getA(), snapshot.getB());
     }
 
     @Override
