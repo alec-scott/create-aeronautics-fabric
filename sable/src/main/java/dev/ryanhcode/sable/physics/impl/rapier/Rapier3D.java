@@ -83,7 +83,7 @@ public final class Rapier3D {
         }
 
         final Path fallbackDir = Paths.get(System.getProperty("user.home", System.getProperty("user.dir")), ".sable", "natives");
-        Sable.LOGGER.info("Using fallback Rapier native directory {}", fallbackDir.toAbsolutePath());
+        Sable.LOGGER.info("Using fallback Sable Rapier native directory {}", fallbackDir.toAbsolutePath());
         return fallbackDir;
     }
 

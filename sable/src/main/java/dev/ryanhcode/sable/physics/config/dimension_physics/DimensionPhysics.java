@@ -4,6 +4,9 @@ import com.mojang.datafixers.kinds.Applicative;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3f;
@@ -22,6 +25,8 @@ public record DimensionPhysics(Identifier dimension, int priority, Optional<Floa
 
     // PORT-NOTE(mc26.1): ExtraCodecs.VECTOR3F is now Codec<Vector3fc>; xmap back to Vector3f to keep the record API unchanged.
     private static final Codec<Vector3f> VECTOR3F = ExtraCodecs.VECTOR3F.xmap(Vector3f::new, vec -> vec);
+    private static final StreamCodec<ByteBuf, Optional<Vector3f>> OPTIONAL_VECTOR3F_STREAM =
+            ByteBufCodecs.VECTOR3F.map(Vector3f::new, (Vector3f vec) -> vec).apply(ByteBufCodecs::optional);
 
     public static final Codec<DimensionPhysics> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf("dimension").forGetter(DimensionPhysics::dimension),
@@ -33,6 +38,29 @@ public record DimensionPhysics(Identifier dimension, int priority, Optional<Floa
             Codec.optionalField("magnetic_north", VECTOR3F, false).forGetter(DimensionPhysics::magneticNorth),
             Codec.BOOL.optionalFieldOf("ignore_chunks", false).forGetter(DimensionPhysics::ignoreChunks)
     ).apply(Applicative.unbox(instance), DimensionPhysics::new));
+
+    public static final StreamCodec<ByteBuf, DimensionPhysics> STREAM_CODEC = StreamCodec.ofMember(
+            (dim, buf) -> {
+                Identifier.STREAM_CODEC.encode(buf, dim.dimension);
+                ByteBufCodecs.INT.encode(buf, dim.priority);
+                ByteBufCodecs.FLOAT.apply(ByteBufCodecs::optional).encode(buf, dim.universalDrag);
+                OPTIONAL_VECTOR3F_STREAM.encode(buf, dim.baseGravity);
+                ByteBufCodecs.DOUBLE.apply(ByteBufCodecs::optional).encode(buf, dim.basePressure);
+                BezierResourceFunction.STREAM_CODEC.apply(ByteBufCodecs::optional).encode(buf, dim.pressureFunction);
+                OPTIONAL_VECTOR3F_STREAM.encode(buf, dim.magneticNorth);
+                ByteBufCodecs.BOOL.encode(buf, dim.ignoreChunks);
+            },
+            buf -> new DimensionPhysics(
+                Identifier.STREAM_CODEC.decode(buf),
+                ByteBufCodecs.INT.decode(buf),
+                ByteBufCodecs.FLOAT.apply(ByteBufCodecs::optional).decode(buf),
+                OPTIONAL_VECTOR3F_STREAM.decode(buf),
+                ByteBufCodecs.DOUBLE.apply(ByteBufCodecs::optional).decode(buf),
+                BezierResourceFunction.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(buf),
+                OPTIONAL_VECTOR3F_STREAM.decode(buf),
+                ByteBufCodecs.BOOL.decode(buf)
+            )
+    );
 
     public static DimensionPhysics createDefault(final Level level) {
         // constructs a bezier air pressure curve approximating an exponential decay, centered around sea level

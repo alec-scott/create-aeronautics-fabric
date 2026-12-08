@@ -2,6 +2,7 @@ package dev.ryanhcode.sable.physics.config.dimension_physics;
 
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
+import dev.ryanhcode.sable.network.packets.tcp.ClientboundDimensionPhysicsPacket;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceKey;
@@ -82,6 +83,30 @@ public class DimensionPhysicsData {
         return physics.universalDrag().orElseGet(defaultPhysics.universalDrag()::orElseThrow);
     }
 
+    public static void addPhysicsWithPriority(final ResourceKey<Level> key, final DimensionPhysics newProperties) {
+        final DimensionPhysics existing = DIMENSION_PHYSICS_DATA.get(key);
+
+        if (existing != null) {
+            if (newProperties.priority() > existing.priority()) {
+                DIMENSION_PHYSICS_DATA.put(key, newProperties);
+            }
+        } else {
+            DIMENSION_PHYSICS_DATA.put(key, newProperties);
+        }
+    }
+
+    public static void putPhysics(final ResourceKey<Level> key, final DimensionPhysics newProperties) {
+        DIMENSION_PHYSICS_DATA.put(key, newProperties);
+    }
+
+    public static void clearPhysics() {
+        DIMENSION_PHYSICS_DATA.clear();
+    }
+
+    public static ClientboundDimensionPhysicsPacket compilePacket() {
+        return new ClientboundDimensionPhysicsPacket(DIMENSION_PHYSICS_DATA.values().stream().toList());
+    }
+
     // PORT-NOTE(mc26.1): SimpleJsonResourceReloadListener is now codec-based and generic; the base class
     // performs the JSON decode (and logs failures) that apply() used to do by hand.
     public static class ReloadListener extends SimpleJsonResourceReloadListener<DimensionPhysics> {
@@ -95,18 +120,6 @@ public class DimensionPhysicsData {
             super(DimensionPhysics.CODEC, FileToIdConverter.json(NAME));
         }
 
-        public static void addKeyWithPriority(final Map<ResourceKey<Level>, DimensionPhysics> data, final ResourceKey<Level> key, final DimensionPhysics newProperties) {
-            final DimensionPhysics existing = data.get(key);
-
-            if (existing != null) {
-                if (newProperties.priority() > existing.priority()) {
-                    data.put(key, newProperties);
-                }
-            } else {
-                data.put(key, newProperties);
-            }
-        }
-
         @Override
         protected void apply(final Map<Identifier, DimensionPhysics> map, final ResourceManager resourceManager, final ProfilerFiller profiler) {
             DIMENSION_PHYSICS_DATA.clear();
@@ -116,7 +129,7 @@ public class DimensionPhysicsData {
                     final DimensionPhysics dimensionPhysics = entry.getValue();
                     final ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dimensionPhysics.dimension());
 
-                    addKeyWithPriority(DIMENSION_PHYSICS_DATA, dimension, dimensionPhysics);
+                    addPhysicsWithPriority(dimension, dimensionPhysics);
                 } catch (final Exception e) {
                     Sable.LOGGER.error("Error while loading dimension data \"{}\" : {} ", entry.getKey(), e.getMessage());
                 }

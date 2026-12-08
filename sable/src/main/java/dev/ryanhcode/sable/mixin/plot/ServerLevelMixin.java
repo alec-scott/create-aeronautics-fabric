@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.plot;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.platform.SablePlatform;
@@ -24,7 +25,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.BooleanSupplier;
 
@@ -92,28 +92,32 @@ public abstract class ServerLevelMixin extends Level {
         SubLevelDynamicLights.tick(self);
     }
 
-    @Inject(method = "shouldTickBlocksAt", at = @At("HEAD"), cancellable = true)
-    private void sable$shouldTickBlocksAt(final long l, final CallbackInfoReturnable<Boolean> cir) {
+    @ModifyReturnValue(method = "shouldTickBlocksAt", at = @At("RETURN"))
+    private boolean sable$shouldTickBlocksAt(final boolean original, final long chunkPos) {
         final SubLevelContainer plotContainer = SubLevelContainer.getContainer((ServerLevel) (Object) this);
         assert plotContainer != null;
 
-        if (plotContainer.getPlot(ChunkPos.unpack(l)) != null) {
-            cir.setReturnValue(true);
+        if (plotContainer.getPlot(ChunkPos.unpack(chunkPos)) != null) {
+            return true;
         }
+
+        return original;
     }
 
     // PORT-NOTE(mc26.1): ServerLevel.isNaturalSpawningAllowed no longer exists; its callers now use
-    // anyPlayerCloseEnoughForSpawning(ChunkPos) (the BlockPos overload delegates here). Forcing true for
-    // plot chunks preserves the 1.21.1 "plots always allow natural spawning" intent at the ServerLevel
-    // layer; direct ChunkMap calls keep the tracking-player logic from mixin.plot.ChunkMapMixin.
-    @Inject(method = "anyPlayerCloseEnoughForSpawning(Lnet/minecraft/world/level/ChunkPos;)Z", at = @At("HEAD"), cancellable = true)
-    private void sable$isNaturalSpawningAllowed(final ChunkPos chunkPos, final CallbackInfoReturnable<Boolean> cir) {
+    // anyPlayerCloseEnoughForSpawning(ChunkPos) (the BlockPos overload delegates here). Returning true for
+    // plot chunks keeps the 1.21.1 "plots always allow natural spawning" intent at the ServerLevel layer;
+    // direct ChunkMap calls keep the tracking-player logic from mixin.plot.ChunkMapMixin.
+    @ModifyReturnValue(method = "anyPlayerCloseEnoughForSpawning(Lnet/minecraft/world/level/ChunkPos;)Z", at = @At("RETURN"))
+    private boolean sable$isNaturalSpawningAllowed(boolean original, final ChunkPos chunkPos) {
         final SubLevelContainer plotContainer = SubLevelContainer.getContainer((ServerLevel) (Object) this);
         assert plotContainer != null;
 
         if (plotContainer.getPlot(chunkPos) != null) {
-            cir.setReturnValue(true);
+            return true;
         }
+
+        return original;
     }
 
     @Inject(method = "close", at = @At("TAIL"))
