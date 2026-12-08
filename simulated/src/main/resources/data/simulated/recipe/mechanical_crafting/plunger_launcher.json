@@ -1,5 +1,4 @@
 {
-  "type": "create:mechanical_crafting",
   "accept_mirrored": true,
   "key": {
     "A": "create:andesite_alloy",
@@ -17,5 +16,6 @@
   "result": {
     "count": 1,
     "id": "simulated:plunger_launcher"
-  }
+  },
+  "type": "create:mechanical_crafting"
 }

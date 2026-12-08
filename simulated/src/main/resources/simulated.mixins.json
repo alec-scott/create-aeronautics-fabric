@@ -5,6 +5,7 @@
   "minVersion": "0.8",
   "client": [
     "accessor.CreativeModeInventoryScreenAccessor",
+    "accessor.CreativeModeInventoryScreenSelectedTabAccessor",
     "accessor.KeyMappingsAccessor",
     "accessor.ParrotElementAccessor",
     "accessor.WorldSectionElementAccessor",
@@ -47,7 +48,6 @@
     "sable_render.PlacementClientMixin",
     "sable_render.VisualizationManagerImplMixin",
     "search_alias.SessionSearchTreesMixin",
-    "silence_jei.ItemStackListFactoryMixin",
     "sounds.SoundEngineMixin",
     "sounds.SoundManagerMixin",
     "throttle_lever.MinecraftMixin",

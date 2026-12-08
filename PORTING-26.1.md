@@ -495,3 +495,28 @@ over a worn helmet. Added at the user's request for cross-mod Trinkets support.
 - Steering wheel angle HUD (shown with goggles) drew as stripes from the top-left corner: `blit(tex, x, y, u, v, w, h,
   texW, texH)` resolved to 26.1's corner overload `blit(Identifier, x0, y0, x1, y1, u0, u1, v0, v1)`. Now passes
   `RenderPipelines.GUI_TEXTURED` (`SteeringWheelHandler`, and the same mistake in `DiagramScreen` greebles).
+
+### 2026-12-09: upstream sync to Sable 2.0.6 / Simulated 1.3.2 (branch `26.1-upstream-sync`)
+Needed by the Create: Loconautics port. bobqianic's base turned out to be upstream main around 2026-07-08
+(Sable `76e9ae7`, Simulated-Project `61fe1d00`), not the version numbers in gradle.properties. The diffs from
+those commits were path-rewritten (`common|fabric|sable_rapier/src/main` → `sable/src/main`,
+`<module>/common/src` → `<module>/src`) and applied with `git apply --3way`. Remotes `sable-upstream` and
+`sim-upstream` are in this repo for the next sync.
+- Sable: 26.1 fixes in the merged code (ClickEvent/HoverEvent records, `Identifier`, `ChunkPos.unpack`,
+  `anyPlayerCloseEnoughForSpawning`, codec reload listener, `Vector3fc` stream codec). The new dimension physics
+  packet is in the Fabric packet table. `entity_aabb_lookup.LevelsMixin` replaced by upstream's
+  Client/ServerLevelMixin split (the old one would have double-wrapped `ServerLevel.getEntities`). New
+  `command.ClientSuggestionProviderMixin` registered. Upstream's NeoForge-only Create fixes (sticker constraint
+  data, drill breaking range) have no Fabric equivalent upstream either.
+  Not changed: the features this port already excluded in `sable/build.gradle` (water occlusion, UDP, stop
+  lightning, plot container, loaded-chunk debug...) and the unregistered `fix_bundle_packet` mixins.
+- Simulated/Aeronautics/Offroad: recipes keep the 26.1 string format with upstream's item→`c:` tag swaps and
+  recipe groups applied; all tags checked to exist (Fabric convention tags, Create Fly plates/brass nuggets). New
+  "dye any envelope" recipes converted. `copper_handle` now uses `#c:nuggets/copper` like upstream (the port had
+  a copper ingot). `CFluidType` is upstream's record with a `DataComponentPatch` (fix #1143), still mapping
+  unknown fluids to empty; the Fabric `SingleTankStorage` now passes fluid components both ways. Spring bounce
+  is data driven (`BOUNCINESS` component). Creative tab padding moved to `padMenuItems` (fix #1403) and the
+  JEI log-silencing mixin was deleted like upstream. Hot-air rendering config honoured by the vanilla renderer.
+  Tire constants keep the port's explicit models; the new `minimumFriction` field is in.
+- Datagen-only: `CommonMetal` stand-in in `simulated/src/datagenStubs` (Create Fly lacks Create 6.0.10's).
+- Production server smoke with compat mods passes. Client smoke not run yet.

@@ -1,13 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:redstone",
-    "create:copper_sheet",
+    "#c:dusts/redstone",
+    "#c:plates/copper",
     "create:industrial_iron_block"
   ],
   "result": {
     "count": 1,
     "id": "simulated:redstone_magnet"
-  }
+  },
+  "type": "minecraft:crafting_shapeless"
 }

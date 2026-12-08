@@ -31,11 +31,15 @@ import dev.eriksonn.aeronautics.content.blocks.propeller.small.wooden.WoodenProp
 import dev.eriksonn.aeronautics.content.components.Levitating;
 import dev.eriksonn.aeronautics.data.AeroBlockStateGen;
 import dev.ryanhcode.sable.index.SableTags;
+import dev.simulated_team.simulated.data.CommonMetal;
+import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.data.SimBlockStateGen;
 import dev.simulated_team.simulated.index.SimItems;
+import dev.simulated_team.simulated.index.SimTags;
 import dev.simulated_team.simulated.index.sounds.SimLazySoundType;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import dev.simulated_team.simulated.registrate.simulated_tab.CreativeTabItemTransforms;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -86,13 +90,22 @@ public class AeroBlocks {
             .properties(p -> p.mapColor(DyeColor.WHITE))
             .blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
                     .cubeAll(c.getName(), p.modLoc("block/envelope_block/envelope_" + DyeColor.WHITE.getName()))))
-            .recipe((c, p) -> p.shaped(RecipeCategory.MISC, c.get(), 4)
-                    .pattern("WS")
-                    .pattern("SW")
-                    .define('W', DyeHelper.getWoolOfDye(DyeColor.WHITE))
-                    .define('S', Items.STICK)
-                    .unlockedBy("has_ingredient", p.has(net.minecraft.tags.ItemTags.WOOL))
-                    .save(p))
+            .recipe((c, p) -> {
+                p.shaped(RecipeCategory.MISC, c.get(), 4)
+                        .pattern("WS")
+                        .pattern("SW")
+                        .define('W', DyeHelper.getWoolOfDye(DyeColor.WHITE))
+                        .define('S', Items.STICK)
+                        .group("aeronautics:envelope")
+                        .unlockedBy("has_ingredient", p.has(net.minecraft.tags.ItemTags.WOOL))
+                        .save(p);
+                p.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
+                        .group("aeronautics:envelope")
+                        .requires(SimTags.Items.dyesTag(DyeColor.WHITE))
+                        .requires(AeroTags.ItemTags.SHAFTLESS_ENVELOPE)
+                        .unlockedBy("has_envelope", p.has(AeroTags.ItemTags.ENVELOPE))
+                        .save(p, Simulated.path("crafting/" + c.getName() + "_from_other_envelope").toString());
+            })
             .tag(AeroTags.BlockTags.ENVELOPE)
             .tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
             .transform(flammable(30, 60))
@@ -121,13 +134,22 @@ public class AeroBlocks {
                     .properties(p -> p.mapColor(color))
                     .blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
                             .cubeAll(c.getName(), p.modLoc("block/envelope_block/envelope_" + colorName))))
-                    .recipe((c, p) -> p.shaped(RecipeCategory.MISC, c.get(), 4)
+                    .recipe((c, p) ->{
+                    p.shaped(RecipeCategory.MISC, c.get(), 4)
                             .pattern("WS")
                             .pattern("SW")
                             .define('W', DyeHelper.getWoolOfDye(color))
                             .define('S', Items.STICK)
+                            .group("aeronautics:envelope")
                             .unlockedBy("has_ingredient", p.has(net.minecraft.tags.ItemTags.WOOL))
-                            .save(p))
+                            .save(p);
+                    p.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
+                            .group("aeronautics:envelope")
+                            .requires(SimTags.Items.dyesTag(color))
+                            .requires(AeroTags.ItemTags.SHAFTLESS_ENVELOPE)
+                            .unlockedBy("has_envelope", p.has(AeroTags.ItemTags.ENVELOPE))
+                            .save(p, Simulated.path("crafting/" + c.getName() + "_from_other_envelope").toString());
+                    })
                     .tag(AeroTags.BlockTags.ENVELOPE)
                     .tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
                     .transform(CreativeTabItemTransforms.VisibilityType.SEARCH_ONLY.applyBlock())
@@ -194,11 +216,11 @@ public class AeroBlocks {
                             .pattern("S S")
                             .pattern("SCS")
                             .pattern("ARA")
-                            .define('S', AllItems.IRON_SHEET)
+                            .define('S', CommonMetal.IRON.plates)
                             .define('A', AllItems.ANDESITE_ALLOY)
                             .define('C', AeroTags.ItemTags.BURNER_FIRE)
-                            .define('R', Items.REDSTONE)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(Items.REDSTONE))
+                            .define('R', ConventionalItemTags.REDSTONE_DUSTS)
+                            .unlockedBy("has_ingredient", p.has(ConventionalItemTags.REDSTONE_DUSTS))
                             .save(p))
                     .register();
 
@@ -219,7 +241,7 @@ public class AeroBlocks {
                             .pattern("C")
                             .define('G', AeroTags.ItemTags.GOLD_SHEET)
                             .define('C', Blocks.COPPER_BLOCK)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(Items.COPPER_INGOT))
+                            .unlockedBy("has_ingredient", p.has(CommonMetal.COPPER.ingots))
                             .save(p))
                     .register();
 
@@ -239,7 +261,7 @@ public class AeroBlocks {
                             .pattern(" B ")
                             .define('A', net.minecraft.tags.ItemTags.WOODEN_SLABS)
                             .define('B', AllBlocks.BRASS_CASING)
-                            .define('S', AllItems.IRON_SHEET)
+                            .define('S', CommonMetal.IRON.plates)
                             .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.BRASS_CASING))
                             .save(p))
                     .register();
@@ -286,7 +308,7 @@ public class AeroBlocks {
                             .define('P', AllItems.PROPELLER)
                             .define('G', SimItems.GYRO_MECHANISM)
                             .define('B', AllBlocks.BRASS_CASING)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimItems.GYRO_MECHANISM.get()))
+                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimItems.GYRO_MECHANISM))
                             .save(p)
                     )
                     .register();
@@ -303,6 +325,7 @@ public class AeroBlocks {
                     .recipe((c, p) -> {
                         p.shapeless(RecipeCategory.MISC, c.get(), 1)
                                 .requires(AeroBlocks.WOODEN_PROPELLER.get())
+                                .group("aeronautics:propeller_style")
                                 .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.PROPELLER))
                                 .save(p, Aeronautics.path(c.getName() + "_from_andesite").toString());
 
@@ -327,7 +350,8 @@ public class AeroBlocks {
                     .blockstate(BlockStateGen.directionalBlockProvider(true))
                     .recipe((c, p) -> {
                         p.shapeless(RecipeCategory.MISC, c.get(), 1)
-                                .requires(AeroBlocks.ANDESITE_PROPELLER.get())
+                                .requires(AeroBlocks.ANDESITE_PROPELLER)
+                                .group("aeronautics:propeller_style")
                                 .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.PROPELLER))
                                 .save(p, Aeronautics.path(c.getName() + "_from_andesite").toString());
                     })

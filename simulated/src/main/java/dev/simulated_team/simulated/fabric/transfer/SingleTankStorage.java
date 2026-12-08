@@ -21,7 +21,7 @@ public final class SingleTankStorage extends SnapshotParticipant<SingleTankStora
 
     @Override
     public long insert(final FluidVariant resource, final long maxAmount, final TransactionContext transaction) {
-        final CFluidType type = new CFluidType(resource.getFluid(), null);
+        final CFluidType type = new CFluidType(resource.getFluid(), resource.getComponentsPatch());
         final long inserted = SingleTank.calculateInsert(this.tank, type, maxAmount);
         if (inserted > 0) {
             this.updateSnapshots(transaction);
@@ -33,7 +33,7 @@ public final class SingleTankStorage extends SnapshotParticipant<SingleTankStora
     @Override
     public long extract(final FluidVariant resource, final long maxAmount, final TransactionContext transaction) {
         final long extracted = SingleTank.calculateExtract(
-                this.tank, new CFluidType(resource.getFluid(), null), maxAmount);
+                this.tank, new CFluidType(resource.getFluid(), resource.getComponentsPatch()), maxAmount);
         if (extracted > 0) {
             this.updateSnapshots(transaction);
             SingleTank.applyExtract(this.tank, extracted);
@@ -48,7 +48,7 @@ public final class SingleTankStorage extends SnapshotParticipant<SingleTankStora
 
     @Override
     public FluidVariant getResource() {
-        return this.isResourceBlank() ? FluidVariant.blank() : FluidVariant.of(this.tank.type.fluid);
+        return this.isResourceBlank() ? FluidVariant.blank() : FluidVariant.of(this.tank.type.fluid(), this.tank.type.data());
     }
 
     @Override

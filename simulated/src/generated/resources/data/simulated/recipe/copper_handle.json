@@ -1,13 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "group": "handle_variants",
+  "group": "simulated:handle_variants",
   "ingredients": [
     "simulated:iron_handle",
-    "minecraft:copper_ingot"
+    "#c:nuggets/copper"
   ],
   "result": {
     "count": 1,
     "id": "simulated:copper_handle"
-  }
+  },
+  "type": "minecraft:crafting_shapeless"
 }

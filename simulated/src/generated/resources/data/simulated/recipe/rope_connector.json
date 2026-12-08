@@ -1,8 +1,7 @@
 {
-  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "create:iron_sheet",
+    "I": "#c:plates/iron",
     "S": "create:industrial_iron_block"
   },
   "pattern": [
@@ -12,5 +11,6 @@
   "result": {
     "count": 1,
     "id": "simulated:rope_connector"
-  }
+  },
+  "type": "minecraft:crafting_shaped"
 }

@@ -1,6 +1,7 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.effect;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.eriksonn.aeronautics.config.AeroConfig;
 import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.Balloon;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.ClientBalloon;
@@ -41,6 +42,8 @@ public class ClientBalloonEffectRenderer {
     private static final Quaternionf ORIENTATION = new Quaternionf();
 
     public static void render(final PoseStack poseStack, final float partialTick) {
+        if (!AeroConfig.client().enableHotAirRendering.get()) return;
+
         final Minecraft mc = Minecraft.getInstance();
         final ClientLevel level = mc.level;
         if (level == null) return;

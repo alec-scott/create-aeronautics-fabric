@@ -3,10 +3,12 @@ package dev.simulated_team.simulated.index;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.zurrtum.create.foundation.data.CreateRegistrate;
+import com.zurrtum.create.foundation.data.AssetLookup;
 import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
+import dev.simulated_team.simulated.data.CommonMetal;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.entities.diagram.DiagramItem;
 import dev.simulated_team.simulated.content.entities.honey_glue.HoneyGlueItem;
@@ -33,21 +35,22 @@ public class SimItems {
             REGISTRATE.item("contraption_diagram", DiagramItem::new)
                     .recipe((c, p) -> p.shapeless(RecipeCategory.MISC, c.get(), 1)
                             .requires(Items.PAPER)
-                            .requires(SimBlocks.PHYSICS_ASSEMBLER.get())
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimBlocks.PHYSICS_ASSEMBLER.get()))
+                            .requires(SimBlocks.PHYSICS_ASSEMBLER)
+                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimBlocks.PHYSICS_ASSEMBLER))
                             .save(p))
                     .register();
 
     public static final ItemEntry<SpringItem> SPRING =
             REGISTRATE.item("spring", SpringItem::new)
+                    .properties(p -> p.component(SimDataComponents.BOUNCINESS, 1f))
                     .recipe((ctx, prov) ->
                             prov.shaped(RecipeCategory.MISC, ctx.get(), 2)
                                     .pattern("S")
                                     .pattern("N")
                                     .pattern("S")
-                                    .define('S', AllItems.IRON_SHEET)
-                                    .define('N', Items.IRON_NUGGET)
-                                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.IRON_SHEET))
+                                    .define('S', CommonMetal.IRON.plates)
+                                    .define('N', CommonMetal.IRON.nuggets)
+                                    .unlockedBy("has_ingredient", prov.has(CommonMetal.IRON.plates))
                                     .save(prov)
                     )
                     .register();

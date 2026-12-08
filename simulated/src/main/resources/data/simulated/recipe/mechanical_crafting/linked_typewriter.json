@@ -1,5 +1,4 @@
 {
-  "type": "create:mechanical_crafting",
   "accept_mirrored": true,
   "key": {
     "B": "#minecraft:buttons",
@@ -15,5 +14,6 @@
   "result": {
     "count": 1,
     "id": "simulated:linked_typewriter"
-  }
+  },
+  "type": "create:mechanical_crafting"
 }

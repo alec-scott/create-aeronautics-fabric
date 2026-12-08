@@ -1,9 +1,8 @@
 {
-  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
     "A": "create:transmitter",
-    "B": "create:golden_sheet",
+    "B": "#c:plates/gold",
     "C": "create:brass_casing"
   },
   "pattern": [
@@ -14,5 +13,6 @@
   "result": {
     "count": 1,
     "id": "simulated:modulating_linked_receiver"
-  }
+  },
+  "type": "minecraft:crafting_shaped"
 }

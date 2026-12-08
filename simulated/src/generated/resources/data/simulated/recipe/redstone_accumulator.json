@@ -1,8 +1,7 @@
 {
-  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "create:brass_sheet",
+    "B": "#c:plates/brass",
     "Q": "create:polished_rose_quartz",
     "R": "#c:dusts/redstone",
     "S": "#c:stones",
@@ -16,5 +15,6 @@
   "result": {
     "count": 1,
     "id": "simulated:redstone_accumulator"
-  }
+  },
+  "type": "minecraft:crafting_shaped"
 }

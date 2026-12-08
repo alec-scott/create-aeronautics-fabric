@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
     "A": "create:andesite_casing",
     "P": "minecraft:paper",
-    "S": "create:iron_sheet"
+    "S": "#c:plates/iron"
   },
   "pattern": [
     "P",
@@ -14,5 +13,6 @@
   "result": {
     "count": 1,
     "id": "simulated:altitude_sensor"
-  }
+  },
+  "type": "minecraft:crafting_shaped"
 }

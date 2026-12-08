@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.index;
 
+import dev.simulated_team.simulated.data.CommonMetal;
 import dev.simulated_team.simulated.util.SimColors;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
@@ -65,6 +66,7 @@ import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import dev.simulated_team.simulated.registrate.SimDisplayRegistrations;
 import dev.simulated_team.simulated.registrate.simulated_tab.CreativeTabItemTransforms;
 import dev.simulated_team.simulated.service.SimBlockStateService;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -150,7 +152,7 @@ public class SimBlocks {
                     .properties(properties -> properties
                             .destroyTime(5f))
                     .loot((p, b) -> p.dropOther(b, SWIVEL_BEARING.get()))
-                    .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                    .tag(BlockTags.MINEABLE_WITH_PICKAXE, SimTags.Blocks.SUPER_LIGHT)
                     .register();
 
     public static final BlockEntry<MergingGlueBlock> MERGING_GLUE =
@@ -175,10 +177,10 @@ public class SimBlocks {
                             .pattern("I")
                             .pattern("H")
                             .pattern("S")
-                            .define('I', AllItems.IRON_SHEET)
+                            .define('I', CommonMetal.IRON.plates)
                             .define('H', AllBlocks.SHAFT)
                             .define('S', AllBlocks.INDUSTRIAL_IRON_BLOCK)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.IRON_SHEET))
+                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimItems.ROPE_COUPLING))
                             .save(p))
                     .item()
                     .transform(customItemModel())
@@ -195,9 +197,9 @@ public class SimBlocks {
                     .recipe((c, p) -> p.shaped(RecipeCategory.MISC, c.get(), 1)
                             .pattern("I")
                             .pattern("S")
-                            .define('I', AllItems.IRON_SHEET)
+                            .define('I', CommonMetal.IRON.plates)
                             .define('S', AllBlocks.INDUSTRIAL_IRON_BLOCK)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.IRON_SHEET))
+                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimItems.ROPE_COUPLING))
                             .save(p))
                     .item()
                     .transform(customItemModel())
@@ -208,12 +210,13 @@ public class SimBlocks {
                 p.shaped(RecipeCategory.MISC, c.get(), 1)
                     .pattern("N")
                     .pattern("A")
-                    .define('N', Items.IRON_NUGGET)
+                    .define('N', CommonMetal.IRON.nuggets)
                     .define('A', AllItems.ANDESITE_ALLOY)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.ANDESITE_ALLOY))
                     .save(p);
                 p.shapeless(RecipeCategory.MISC, c.get(), 1)
                     .requires(SimTags.Items.HANDLE_VARIANTS)
+                    .group("simulated:handle_variants")
                     .unlockedBy("has_ingredient", p.has(SimTags.Items.HANDLE_VARIANTS))
                     .save(p, Simulated.path("handle_undye").toString());
             })
@@ -222,9 +225,9 @@ public class SimBlocks {
     public static final BlockEntry<HandleBlock> COPPER_HANDLE = createHandle(null, HandleBlock.Variant.COPPER)
             .recipe((c, p) -> p.shapeless(RecipeCategory.MISC, c.get(), 1)
                     .requires(IRON_HANDLE)
-                    .requires(Items.COPPER_INGOT)
+                    .requires(CommonMetal.COPPER.nuggets)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(IRON_HANDLE))
-                    .group("handle_variants")
+                    .group("simulated:handle_variants")
                     .save(p))
             .transform(CreativeTabItemTransforms.VisibilityType.SEARCH_ONLY.applyBlock())
             .register();
@@ -235,7 +238,7 @@ public class SimBlocks {
                         .requires(IRON_HANDLE)
                         .requires(SimColors.dyeItem(color))
                         .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(IRON_HANDLE))
-                        .group("handle_variants")
+                        .group("simulated:handle_variants")
                         .save(p))
                 .transform(CreativeTabItemTransforms.VisibilityType.SEARCH_ONLY.applyBlock())
                 .register()
@@ -294,13 +297,14 @@ public class SimBlocks {
                         p.shapeless(RecipeCategory.MISC, c.get(), 2)
                                 .requires(AllBlocks.CHUTE)
                                 .requires(AllBlocks.SHAFT)
-                                .requires(AllItems.IRON_SHEET)
-                                .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.IRON_SHEET))
+                                .requires(CommonMetal.IRON.plates)
+                                .unlockedBy("has_ingredient", p.has(CommonMetal.IRON.plates))
                                 .save(p);
 
                         p.shapeless(RecipeCategory.MISC, c.get(), 1)
-                                .requires(SimBlocks.AUGER_COG.get())
-                                .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.IRON_SHEET))
+                                .requires(SimBlocks.AUGER_COG)
+                                .group("simulated:auger_swap")
+                                .unlockedBy("has_ingredient", p.has(CommonMetal.IRON.plates))
                                 .save(p, Simulated.path(c.getName() + "_from_auger_cogwheel").toString());
                     })
                     .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
@@ -318,7 +322,8 @@ public class SimBlocks {
                     .transform(SimStress.setImpact(0.5))
                     .recipe((c, p) -> p.shapeless(RecipeCategory.MISC, c.get(), 1)
                             .requires(SimBlocks.AUGER_SHAFT.get())
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.IRON_SHEET))
+                            .group("simulated:auger_swap")
+                            .unlockedBy("has_ingredient", p.has(CommonMetal.IRON.plates))
                             .save(p, Simulated.path(c.getName() + "_from_auger_shaft").toString()))
                     .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
                     .properties(BlockBehaviour.Properties::noOcclusion)
@@ -337,10 +342,10 @@ public class SimBlocks {
                             .pattern("G")
                             .pattern("E")
                             .pattern("B")
-                            .define('G', AllItems.IRON_SHEET)
+                            .define('G', CommonMetal.IRON.plates)
                             .define('E', SimItems.ENGINE_ASSEMBLY)
                             .define('B', Blocks.BLAST_FURNACE)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.BRASS_CASING))
+                            .unlockedBy("has_ingredient", p.has(CommonMetal.IRON.plates))
                             .save(p))
                     .item()
                     .model((c, p) -> p
@@ -464,7 +469,7 @@ public class SimBlocks {
                             .pattern("S")
                             .pattern("A")
                             .define('P', Items.PAPER)
-                            .define('S', AllItems.IRON_SHEET)
+                            .define('S', CommonMetal.IRON.plates)
                             .define('A', AllBlocks.ANDESITE_CASING)
                             .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.ANDESITE_CASING))
                             .save(p))
@@ -489,7 +494,7 @@ public class SimBlocks {
                             .define('C', Items.COMPASS)
                             .define('G', SimItems.GYRO_MECHANISM)
                             .define('B', AllBlocks.BRASS_CASING)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimItems.GYRO_MECHANISM.get()))
+                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimItems.GYRO_MECHANISM))
                             .save(p)
                     )
                     .blockstate(BlockStateGen.horizontalAxisBlockProvider(true))
@@ -533,7 +538,7 @@ public class SimBlocks {
                             .pattern(" A ")
                             .pattern(" C ")
                             .pattern(" B ")
-                            .define('A', Items.AMETHYST_SHARD)
+                            .define('A', ConventionalItemTags.AMETHYST_GEMS)
                             .define('B', AllBlocks.BRASS_CASING)
                             .define('C', AllItems.ELECTRON_TUBE)
                             .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.BRASS_CASING))
@@ -621,7 +626,7 @@ public class SimBlocks {
                             .define('C', AllBlocks.LARGE_COGWHEEL)
                             .define('A', AllBlocks.ANDESITE_CASING)
                             .define('S', AllBlocks.SHAFT)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.SHAFT))
+                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.ANDESITE_CASING))
                             .save(p))
                     .item()
                     .transform(customItemModel())
@@ -674,7 +679,7 @@ public class SimBlocks {
                             .pattern("B")
                             .pattern("C")
                             .define('A', AllItems.TRANSMITTER)
-                            .define('B', AllItems.IRON_SHEET)
+                            .define('B', CommonMetal.IRON.plates)
                             .define('C', AllBlocks.BRASS_CASING)
                             .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.BRASS_CASING))
                             .save(p))
@@ -694,7 +699,7 @@ public class SimBlocks {
                             .pattern("B")
                             .pattern("C")
                             .define('A', AllItems.TRANSMITTER)
-                            .define('B', AllItems.GOLDEN_SHEET)
+                            .define('B', CommonMetal.GOLD.plates)
                             .define('C', AllBlocks.BRASS_CASING)
                             .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.BRASS_CASING))
                             .save(p))
@@ -710,7 +715,7 @@ public class SimBlocks {
                             .pattern("RBT")
                             .pattern("SSS")
                             .define('T', Blocks.REDSTONE_TORCH)
-                            .define('B', AllItems.BRASS_SHEET)
+                            .define('B', CommonMetal.BRASS.plates)
                             .define('R', SimTags.Items.REDSTONE_DUST)
                             .define('Q', AllItems.POLISHED_ROSE_QUARTZ)
                             .define('S', SimTags.Items.STONE)
@@ -732,8 +737,8 @@ public class SimBlocks {
                             .pattern("SSS")
                             .define('T', Blocks.REDSTONE_TORCH)
                             .define('R', SimTags.Items.REDSTONE_DUST)
-                            .define('B', AllItems.BRASS_SHEET)
-                            .define('C', AllItems.COPPER_SHEET)
+                            .define('B', CommonMetal.BRASS.plates)
+                            .define('C', CommonMetal.COPPER.plates)
                             .define('S', SimTags.Items.STONE)
                             .unlockedBy("has_ingredient", p.has(SimTags.Items.REDSTONE_DUST))
                             .save(p))
@@ -757,7 +762,7 @@ public class SimBlocks {
 //                            .define('G', Blocks.COPPER_GRATE)
 //                            .define('S', Blocks.SPONGE)
 //                            .define('R', Items.REDSTONE)
-//                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(SimTags.Items.REDSTONE_DUST))
+//                            .unlockedBy("has_ingredient", p.has(SimTags.Items.REDSTONE_DUST))
 //                            .save(p))
                     .addLayer(() -> net.minecraft.client.renderer.rendertype.RenderTypes::cutoutMovingBlock)
                     .item().transform(customItemModel())
@@ -775,10 +780,10 @@ public class SimBlocks {
                     .tag(SimTags.Items.ROTATE_WITH_NAV_ARROW)
                     .transform(customItemModel())
                     .recipe((c, p) -> p.shapeless(RecipeCategory.MISC, c.get(), 1)
-                            .requires(Items.REDSTONE)
-                            .requires(AllItems.COPPER_SHEET)
+                            .requires(SimTags.Items.REDSTONE_DUST)
+                            .requires(CommonMetal.COPPER.plates)
                             .requires(AllBlocks.INDUSTRIAL_IRON_BLOCK)
-                            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(Items.COPPER_INGOT))
+                            .unlockedBy("has_ingredient", p.has(CommonMetal.COPPER.ingots))
                             .save(p))
                     .register();
 
@@ -800,7 +805,8 @@ public class SimBlocks {
                                 .save(p);
 
                         p.shapeless(RecipeCategory.MISC, AllBlocks.SAIL, 1)
-                                .requires(c.get().asItem())
+                                .group("simulated:sail_asymmetry")
+                                .requires(c.get())
                                 .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(c.get()))
                                 .save(p);
                     })
@@ -869,6 +875,7 @@ public class SimBlocks {
                         p.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
                                 .requires(SimTags.DYE_MAP.get(colorName))
                                 .requires(SimTags.Items.NAMEPLATE_ITEMS)
+                                .group("simualted:nameplate_dyeing")
                                 .unlockedBy("has_nameplate", p.has(SimTags.Items.NAMEPLATE_ITEMS))
                                 .save(p, Simulated.path("crafting/" + c.getName() + "_from_other_nameplate").toString());
                     });

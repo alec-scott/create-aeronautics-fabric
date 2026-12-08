@@ -1,9 +1,8 @@
 {
-  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "create:brass_sheet",
-    "C": "create:copper_sheet",
+    "B": "#c:plates/brass",
+    "C": "#c:plates/copper",
     "R": "#c:dusts/redstone",
     "S": "#c:stones",
     "T": "minecraft:redstone_torch"
@@ -16,5 +15,6 @@
   "result": {
     "count": 1,
     "id": "simulated:redstone_inductor"
-  }
+  },
+  "type": "minecraft:crafting_shaped"
 }

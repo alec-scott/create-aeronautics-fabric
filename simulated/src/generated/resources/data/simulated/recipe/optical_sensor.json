@@ -1,8 +1,7 @@
 {
-  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "minecraft:amethyst_shard",
+    "A": "#c:gems/amethyst",
     "B": "create:brass_casing",
     "C": "create:electron_tube"
   },
@@ -14,5 +13,6 @@
   "result": {
     "count": 1,
     "id": "simulated:optical_sensor"
-  }
+  },
+  "type": "minecraft:crafting_shaped"
 }

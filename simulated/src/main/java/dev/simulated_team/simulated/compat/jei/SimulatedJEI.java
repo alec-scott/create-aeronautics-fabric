@@ -30,10 +30,7 @@ public class SimulatedJEI implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(final IGuiHandlerRegistration registration) {
-        IModPlugin.super.registerGuiHandlers(registration);
-
         registration.addGhostIngredientHandler(LinkedTypewriterScreen.class, new GhostIngredientHandler());
-
     }
 
     @Override

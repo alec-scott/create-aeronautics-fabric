@@ -1,10 +1,9 @@
 package dev.simulated_team.simulated.multiloader.tanks;
 
 import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.simulated_team.simulated.Simulated;
-import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -12,63 +11,58 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * A loader-independent representation of a fluid
  */
-public class CFluidType {
+public record CFluidType(Fluid fluid, DataComponentPatch data) {
 
-    public final Fluid fluid;
-    DataComponentMap data;
-
-    public CFluidType(final Identifier type, @Nullable final DataComponentMap data) {
-        // Old Ponder structures can contain an empty or since-removed fluid id. Treat it as an
-        // empty tank; allowing null here crashes Fabric's StorageView as soon as an adjacent
-        // Create pipe asks whether the tank is empty.
-        this.fluid = BuiltInRegistries.FLUID.getOptional(type).orElse(Fluids.EMPTY);
-        this.data = data;
-    }
-
-    public CFluidType(final Fluid type, @Nullable final DataComponentMap data) {
-        this.fluid = type == null ? Fluids.EMPTY : type;
-        this.data = data;
+    public CFluidType {
+        // PORT-NOTE(mc26.1): never hold a null fluid or patch. Old Ponder structures can contain an empty or
+        // since-removed fluid id; allowing null crashes Fabric's StorageView as soon as an adjacent Create pipe
+        // asks whether the tank is empty.
+        if (fluid == null) {
+            fluid = Fluids.EMPTY;
+        }
+        if (data == null) {
+            data = DataComponentPatch.EMPTY;
+        }
     }
 
     public boolean isBlank() {
         return this.equals(BLANK);
     }
 
-    public static final CFluidType BLANK = new CFluidType(Fluids.EMPTY, null);
+    public static final CFluidType BLANK = new CFluidType(Fluids.EMPTY, DataComponentPatch.EMPTY);
 
     public CompoundTag write() {
         final CompoundTag tag = new CompoundTag();
         tag.putString("Fluid", BuiltInRegistries.FLUID.getKey(this.fluid).toString());
-        if (this.data != null) {
-            final Codec<DataComponentMap> codec = DataComponentMap.CODEC;
-            final DataResult<Tag> result = codec.encodeStart(NbtOps.INSTANCE, this.data);
 
-            if (result.isError()) {
-                Simulated.LOGGER.warn(result.error().get().message());
-            } else {
-                tag.put("data", result.result().get());
-            }
+        final DataResult<Tag> result = DataComponentPatch.CODEC.encodeStart(NbtOps.INSTANCE, this.data);
+        if (result.isError()) {
+            Simulated.LOGGER.warn(result.error().get().message());
+        } else {
+            tag.put("data", result.result().get());
         }
+
         return tag;
     }
 
     public static CFluidType read(final CompoundTag tag) {
-        DataComponentMap map = null;
+        final Identifier id = Identifier.tryParse(tag.getStringOr("Fluid", ""));
+        final Fluid fluid = id == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.getOptional(id).orElse(Fluids.EMPTY);
+        DataComponentPatch data = DataComponentPatch.EMPTY;
         if (tag.contains("data")) {
-            final DataResult<Pair<DataComponentMap, Tag>> result = DataComponentMap.CODEC.decode(NbtOps.INSTANCE, tag.getCompoundOrEmpty("data"));
+            final DataResult<Pair<DataComponentPatch, Tag>> result = DataComponentPatch.CODEC.decode(NbtOps.INSTANCE, tag.getCompoundOrEmpty("data"));
             if (result.isError()) {
                 Simulated.LOGGER.warn(result.error().get().message());
             } else {
-                map = result.result().get().getFirst();
+                data = result.result().get().getFirst();
             }
         }
 
-        return new CFluidType(Identifier.parse(tag.getStringOr("Fluid", "")), map);
+        return new CFluidType(fluid, data);
     }
 
     @Override
@@ -77,12 +71,14 @@ public class CFluidType {
             return true;
         }
 
-        if (obj instanceof final CFluidType other) {
-            // both haves tag, or both no haves tag
-            if ((this.data == null) == (other.data == null)) {
-                return this.fluid.isSame(other.fluid) && (this.data == null || this.data.equals(other.data));
-            }
+        if (obj instanceof CFluidType(final Fluid fluid1, final DataComponentPatch data1)) {
+            return this.fluid.isSame(fluid1) && this.data.equals(data1);
         }
         return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * BuiltInRegistries.FLUID.getId(this.fluid) + this.data.hashCode();
     }
 }

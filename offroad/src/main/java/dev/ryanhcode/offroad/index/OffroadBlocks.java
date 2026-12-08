@@ -7,6 +7,7 @@ import com.zurrtum.create.AllTags;
 import com.zurrtum.create.content.contraptions.actors.roller.RollerBlockItem;
 import com.zurrtum.create.foundation.data.BlockStateGen;
 import com.zurrtum.create.foundation.data.SharedProperties;
+import dev.simulated_team.simulated.data.CommonMetal;
 import dev.simulated_team.simulated.data.SimBlockStateGen;
 import dev.simulated_team.simulated.index.SimItems;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
@@ -82,7 +83,7 @@ public class OffroadBlocks {
                             .pattern("S")
                             .define('C', AllBlocks.CRUSHING_WHEEL)
                             .define('G', AllBlocks.INDUSTRIAL_IRON_BLOCK)
-                            .define('S', AllItems.IRON_SHEET)
+                            .define('S', CommonMetal.IRON.plates)
                             .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.INDUSTRIAL_IRON_BLOCK))
                             .save(p))
                     .item()
@@ -109,8 +110,8 @@ public class OffroadBlocks {
                             .pattern("S")
                             .pattern("P")
                             .define('C', AllBlocks.ANDESITE_CASING)
-                            .define('S', SimItems.SPRING.asItem())
-                            .define('P', AllItems.IRON_SHEET.asItem())
+                            .define('S', SimItems.SPRING)
+                            .define('P', CommonMetal.IRON.plates)
                             .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllBlocks.ANDESITE_CASING))
                             .save(p))
                     .register();
