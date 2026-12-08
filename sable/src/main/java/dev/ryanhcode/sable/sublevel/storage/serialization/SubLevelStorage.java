@@ -53,7 +53,7 @@ public class SubLevelStorage implements AutoCloseable {
 
         if (this.regionCache.size() >= MAX_CACHE_SIZE) {
             final SubLevelRegionFile last = this.regionCache.removeLast();
-            if (last.isEmpty() && SableServerConfig.SUB_LEVEL_STORAGE_PRUNING.get()) {
+            if (last.isEmpty() && SableServerConfig.storagePruning()) {
                 last.delete();
             } else {
                 last.close();
@@ -78,7 +78,7 @@ public class SubLevelStorage implements AutoCloseable {
         if (this.storageCache.size() >= MAX_CACHE_SIZE) {
             final SubLevelStorageFile last = this.storageCache.removeLast();
 
-            if (last.isEmpty() && SableServerConfig.SUB_LEVEL_STORAGE_PRUNING.get()) {
+            if (last.isEmpty() && SableServerConfig.storagePruning()) {
                 last.delete();
             } else {
                 last.close();
@@ -283,7 +283,7 @@ public class SubLevelStorage implements AutoCloseable {
             final SubLevelStorageFile storageFile = storageFiles.next();
 
             if (storageFile.isEmpty()) {
-                if (SableServerConfig.SUB_LEVEL_STORAGE_PRUNING.get()) {
+                if (SableServerConfig.storagePruning()) {
                     storageFile.delete();
                 } else {
                     storageFile.close();
@@ -298,7 +298,7 @@ public class SubLevelStorage implements AutoCloseable {
             final SubLevelRegionFile regionFile = regionFiles.next();
 
             if (regionFile.isEmpty()) {
-                if (SableServerConfig.SUB_LEVEL_STORAGE_PRUNING.get()) {
+                if (SableServerConfig.storagePruning()) {
                     regionFile.delete();
                 } else {
                     regionFile.close();

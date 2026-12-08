@@ -28,4 +28,8 @@ public class PhysicsConfigData {
      * Physics ticks done per game tick in the physics pipeline.
      */
     public int substepsPerTick = 2;
+
+    public void updateFromConfig() {
+        this.substepsPerTick = dev.ryanhcode.sable.SableServerConfig.substepsPerTick();
+    }
 }

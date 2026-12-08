@@ -30,6 +30,10 @@ public class SubLevelSettingsScreen extends OptionsSubScreen {
                 new OptionInstance.IntRange(1, 10, false),
                 SubLevelContainer.getContainer(singleplayerServer.overworld()).physicsSystem().getConfig().substepsPerTick,
                 steps -> {
+                    if (dev.ryanhcode.sable.SableServerConfig.SPEC.isLoaded()) {
+                        dev.ryanhcode.sable.SableServerConfig.SUB_LEVEL_SUBSTEPS_PER_TICK.set(steps);
+                        dev.ryanhcode.sable.SableServerConfig.SPEC.save();
+                    }
                     for (final ServerLevel level : singleplayerServer.getAllLevels()) {
                         final SubLevelPhysicsSystem physicsSystem = SubLevelContainer.getContainer(level).physicsSystem();
                         final PhysicsConfigData config = physicsSystem.getConfig();

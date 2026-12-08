@@ -22,4 +22,14 @@ public final class SableServerConfig {
 
         SPEC = builder.build();
     }
+
+    // PORT-NOTE(mc26.1): on Fabric the SERVER config is loaded by Forge Config API Port when the server starts.
+    // These fall back to the defaults when it is not loaded (yet), so early or client-side reads never throw.
+    public static int substepsPerTick() {
+        return SPEC.isLoaded() ? SUB_LEVEL_SUBSTEPS_PER_TICK.getAsInt() : SUB_LEVEL_SUBSTEPS_PER_TICK.getDefault();
+    }
+
+    public static boolean storagePruning() {
+        return SPEC.isLoaded() ? SUB_LEVEL_STORAGE_PRUNING.get() : SUB_LEVEL_STORAGE_PRUNING.getDefault();
+    }
 }

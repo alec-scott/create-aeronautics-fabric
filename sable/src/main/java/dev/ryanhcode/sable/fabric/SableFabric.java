@@ -54,6 +54,7 @@ public final class SableFabric implements ModInitializer {
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> SableCommonEvents.syncDataPacket(dev.ryanhcode.sable.network.tcp.SablePacketSink.player(player)));
 
         ConfigRegistry.INSTANCE.register(Sable.MOD_ID, ModConfig.Type.COMMON, SableConfig.SPEC);
+        ConfigRegistry.INSTANCE.register(Sable.MOD_ID, ModConfig.Type.SERVER, dev.ryanhcode.sable.SableServerConfig.SPEC);
     }
 
     private static <T extends SableTCPPacket> void registerPacket(final SableTCPPackets.Entry<T> entry) {
